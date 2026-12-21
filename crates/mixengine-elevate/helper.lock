@@ -1,8 +1,8 @@
 {
   "version": "0.1.9",
   "baseline": {
-    "version": "0.1.8",
-    "fingerprint": "d756b9a73e63663bce179577123796e57838054848689c0282df06d2444ece1d"
+    "version": "0.1.9",
+    "fingerprint": "015956833f0265f0e350193e2a4bb1fbb0df67001d65189a41c9c6934752e8f2"
   },
   "files": [
     "crates/mixengine-elevate/src/audit.rs",
