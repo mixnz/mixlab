@@ -4,9 +4,29 @@
 
 source "$(dirname "${BASH_SOURCE[0]}")/../common.sh"
 
-# `unzip` comes with Git Bash, which is the shell this runs in; `7z` is on the runner image and is
-# the only thing that can list the inside of an NSIS installer.
-mix_require unzip 7z
+# `7z` is on the runner image and is the only thing that can list the inside of an NSIS installer.
+# `unzip` is not asked for: Git Bash carried it on older runner images and the `windows-2025-vs2026`
+# one does not, so the zip's entries are listed by `zip_entry_names` below, which uses `unzip` when
+# there is one and Windows PowerShell's own zip reader when there is not.
+mix_require 7z
+
+# The entry names of a zip exactly as they are stored, one per line — not as a tool shows them. `7z l`
+# would print `mixengine\mix.exe` for an entry stored with a backslash, and that difference is what
+# the check on the zip below exists to see, so it is not an option here. PowerShell reads the names
+# through .NET, which does not rewrite them; the path goes in through the environment so that no
+# quoting of it is needed, and the carriage returns it ends lines with are dropped for `grep -x`.
+zip_entry_names() {
+  if command -v unzip >/dev/null 2>&1; then
+    unzip -Z1 "$1"
+    return
+  fi
+
+  ZIP_PATH="$(cygpath -w "$1")" powershell -NoProfile -NonInteractive -Command '
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($env:ZIP_PATH)
+    try { $zip.Entries | ForEach-Object { $_.FullName } } finally { $zip.Dispose() }
+  ' | tr -d '\r'
+}
 
 # **Resolved before the build and not after it**, which is what the first CI run of this script paid
 # to learn: it compiled the workspace for seven minutes and then stopped at "missing tools: makensis".
@@ -70,11 +90,11 @@ done
 # reports a perfectly good artifact as broken for holding exactly what was looked for. Measured on
 # both Linux legs of run 33906595994.
 #
-# **The zip is checked by whole entry name and not by substring** — `unzip -Z1`, matched with
+# **The zip is checked by whole entry name and not by substring** — `zip_entry_names`, matched with
 # `grep -qx`. A listing searched for `mix.exe` anywhere says yes to `mixengine\mix.exe`, which is
 # what `Compress-Archive` used to write and what no reader of this archive can find; the path a
 # reader asks for is the thing worth asserting.
-zip_entries="$(unzip -Z1 "$dist/$zip_name")"
+zip_entries="$(zip_entry_names "$dist/$zip_name")"
 setup_entries="$(7z l "$dist/$setup_name")"
 headless_entries="$(7z l "$dist/$headless_name")"
 for binary in "${MIX_BINARIES[@]}"; do
