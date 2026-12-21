@@ -564,14 +564,21 @@ design are linked decisions.
    cannot because it has no network:
 
    ```bash
-   cargo test -p mixengine-core --test index -- --ignored --nocapture
+   cargo test -p mixengine-core --test index -- --ignored --nocapture the_published_index_verifies
    ```
 
    It verifies the published index against the key compiled into this build and prints what each of
-   the six targets can install. It fails on a cell nothing can be installed from and whose reason is
-   not written down in `KNOWN_EMPTY` — roadmap task **T92**. A hole there is not a release-blocking
-   bug in this repository; it is a target that should not be released for, or a reason that has to be
-   added to that list on purpose.
+   the six targets can install. It fails on what concerns this build: a key or URL that no longer
+   describes the index, a schema 2 set that disagrees with `index.json`, a kind this build offers
+   that the index has none of.
+
+   **An empty cell does not block a release.** The index is published by the packaging repository
+   and fetched at run time, so a runtime version it lacks for one OS is not in the build being
+   released and cannot be fixed by releasing it — and a gap upstream never closes would otherwise
+   stop every release for ever. `the_published_index_has_a_reason_for_every_empty_cell` (roadmap task
+   **T92**) is the reading of those cells, run on demand rather than here: it fails on a cell nothing
+   can be installed from and whose reason is not written down in `KNOWN_EMPTY`, and a hole it names is
+   a build to look at in the packaging repository or a reason to add to that list on purpose.
 2. Bump version, update `CHANGELOG.md`, and **capture an upgrade fixture at the schema being
    released** — `cargo run -p mixengine-core --example capture-upgrade-fixture -- <schema>`, with a
    seed beside it, committed. Verifying the path is CI's since **T89**:

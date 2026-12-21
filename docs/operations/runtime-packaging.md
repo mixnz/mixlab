@@ -687,11 +687,13 @@ pipeline running for all runtimes across six OS/arch targets"* — and the answe
 rather than an opinion. Take it again with
 
 ```bash
-cargo test -p mixengine-core --test index -- --ignored --nocapture
+cargo test -p mixengine-core --test index -- --ignored --nocapture the_published_index_has_a_reason
 ```
 
 which reads the **live published index** through the daemon's own client, with the compiled-in public
-key and the real signature check, and fails on a cell nothing can be installed from. Read on
+key and the real signature check, and fails on a cell nothing can be installed from and with no
+reason written down. It is not a release gate: `the_published_index_verifies_against_the_key_in_this_build`
+is, and prints the same matrix without failing on a cell. Read on
 2026-09-05, against the index of `2026-08-31T07:40:07Z` — **60 packages, 318 artifacts, eleven kinds,
 which is exactly the eleven this build can install**:
 

@@ -29,7 +29,8 @@ Follow `docs/operations/releasing.md` and the checklist in `docs/operations/buil
 ## 2. Readiness (run these in parallel with step 3)
 
 - `cargo deny check` — advisories, bans, licenses, sources all ok.
-- `cargo test -p mixengine-core --test index -- --ignored --nocapture` — passes; any empty cell must be in `KNOWN_EMPTY`.
+- `cargo test -p mixengine-core --test index -- --ignored --nocapture the_published_index_verifies` — passes.
+  An empty cell in the printed matrix is not a blocker; mention it in the report.
 - Schema: `git diff --stat <latest tag> HEAD -- crates/mixengine-core/migrations`. A new migration → capture
   `cargo run -p mixengine-core --example capture-upgrade-fixture -- <schema>` with its seed and commit it as
   `test(upgrade): capture the schema v<version> ships`. No new migration → nothing to capture.

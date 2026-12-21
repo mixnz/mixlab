@@ -173,6 +173,8 @@ async fn an_index_from_before_the_cached_one_is_refused_and_the_cache_kept() {
 
 /// Cells of the published index that are empty, and whose reason is written down elsewhere.
 ///
+/// Read by [`the_published_index_has_a_reason_for_every_empty_cell`], which is not a release gate.
+///
 /// Per *cell* rather than per kind, deliberately: a kind-wide allowance would have hidden the forty
 /// other empty ARM64 Windows cells that [`Target::runnable`] now fills.
 ///
@@ -220,8 +222,11 @@ fn installable_kinds() -> Vec<String> {
 /// correctly signed index; only this proves it accepts *ours*, and only this reads what ours says.
 ///
 /// What it prints is two matrices: what the pipeline **published** for each exact target, and what a
-/// MixEngine build on that target can **install** once [`Target::runnable`] is applied. The second
-/// is what it fails on — a cell nothing can be installed from, and no reason in [`KNOWN_EMPTY`].
+/// MixEngine build on that target can **install** once [`Target::runnable`] is applied. It fails on
+/// what concerns this build — a key or URL that no longer describes the index, a schema 2 set that
+/// disagrees with `index.json`, a kind this build offers that the index has none of. It does **not**
+/// fail on an empty cell: that is the packaging side's to explain, and is
+/// [`the_published_index_has_a_reason_for_every_empty_cell`]'s reading, kept out of the release gate.
 ///
 /// It is a test rather than an example because there was already a test here reaching the same
 /// document with the same key; a second door to one question is a second thing to keep in step.
@@ -229,7 +234,7 @@ fn installable_kinds() -> Vec<String> {
 /// cutting a release, where `docs/operations/build-and-release.md` now asks for it:
 ///
 /// ```text
-/// cargo test -p mixengine-core --test index -- --ignored --nocapture
+/// cargo test -p mixengine-core --test index -- --ignored --nocapture the_published_index_verifies
 /// ```
 ///
 /// [`Target::runnable`]: mixengine_core::index::Target::runnable
@@ -331,6 +336,33 @@ async fn the_published_index_verifies_against_the_key_in_this_build() {
             "this build can install {kind} and the published index has none"
         );
     }
+}
+
+/// Whether every empty cell of the published index has a reason written down.
+///
+/// **Not part of the release gate**, and kept apart from the test above for that reason. The index
+/// is published by the packaging repository on its own schedule and is fetched at run time, so what
+/// it lacks is not in the build being released, cannot be fixed by releasing, and is often upstream's
+/// doing — a runtime's newest patch not yet released for one OS. Failing a release on it would make
+/// every such gap a commit here, and a gap upstream never closes a release that can never be cut.
+///
+/// Run it to see what the packaging side has not produced, and to decide whether a cell belongs in
+/// [`KNOWN_EMPTY`] or is a build to look at over there:
+///
+/// ```text
+/// cargo test -p mixengine-core --test index -- --ignored --nocapture the_published_index_has_a_reason
+/// ```
+#[tokio::test]
+#[ignore = "reaches the internet, and is a reading of the packaging side, not a release gate"]
+async fn the_published_index_has_a_reason_for_every_empty_cell() {
+    let cache = tempfile::tempdir().expect("a cache directory");
+    let index = PackageIndex::new(cache.path())
+        .expect("the compiled-in key parses")
+        .all()
+        .await
+        .expect("the published schema 2 set verifies against the compiled-in key")
+        .index;
+    let kinds = installable_kinds();
 
     let mut holes = Vec::new();
     for package in index
