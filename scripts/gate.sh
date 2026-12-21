@@ -56,6 +56,8 @@ check "the helper's version" bash packaging/helper-lock.sh --check
 check "documentation links" node scripts/check-docs.mjs
 # No source file grows past 1,000 lines, and none already past it grows at all.
 check "file sizes" node scripts/check-file-sizes.mjs
+# An ignored advisory in deny.toml has an end date, and the date has not passed.
+check "advisory ignores" node scripts/check-advisory-ignores.mjs
 # No source file cites a roadmap task number.
 check "task citations" node scripts/check-task-citations.mjs
 # A string whose `\` continuation went missing reads "no line              in the hosts file", and

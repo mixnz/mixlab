@@ -13,7 +13,19 @@ targets = [
 
 [advisories]
 version = 2
-ignore = []
+# **Every entry carries `expires YYYY-MM-DD` in its reason**, and `node scripts/check-advisory-ignores.mjs`
+# (gate.sh, CI's `lint`) goes red on that day: an ignore is a debt with a date, not a setting. When it
+# fires, remove the entry if the advisory is fixed, or move the date and rewrite the reason on purpose.
+ignore = [
+    # SQLite before 3.54.0 can return stale page-cache bytes when a database is opened with a `-wal`
+    # whose page size differs, so only a process opening a file somebody less trusted wrote is exposed.
+    # This workspace opens only its own state (`mixengine.db`) and a copy it wrote itself, so it is
+    # not reachable here. `libsqlite3-sys` 0.39 is the fix and `sqlx` 0.9.0 and 0.9.1 both still pin
+    # 0.37; moving to 0.9.1 alone adds duplicate `sha2`/`digest` copies, which the bans check refuses.
+    # `apps/desktop/src-tauri` has its own lock and its db module opens a user's own .db files, so the
+    # exposure that matters is there, and this entry does not cover it.
+    { id = "RUSTSEC-2026-0459", reason = "sqlx pins libsqlite3-sys 0.37 and this workspace opens only its own database files. Remove when sqlx accepts libsqlite3-sys >= 0.39. expires 2027-03-22" },
+]
 # `deny` and not the default `warn`, for the reason the level below it is: a warning in a CI log is a
 # warning nobody opens. A yank is the registry saying *do not build new things against this*, and a
 # lock file is precisely a promise to keep building against it — so without a red build the yank is
