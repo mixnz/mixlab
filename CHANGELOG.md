@@ -7,6 +7,9 @@
   and the authtoken you already have, or downloads ngrok and takes your authtoken right in the tab.
   Settings → Tunnel shows whether a token is set and can remove it.
 
+### Fixed
+- On Windows, restoring a SQL file into a database no longer closes MixLab.
+
 ## v0.0.20
 
 ### Added

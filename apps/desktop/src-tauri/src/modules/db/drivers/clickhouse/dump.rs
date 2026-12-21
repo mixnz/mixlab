@@ -371,7 +371,10 @@ pub async fn restore(
     let mut reader = std::io::BufReader::new(file);
 
     let mut buf: Vec<u8> = Vec::new();
-    let mut read_buf = [0u8; 64 * 1024];
+    /* On the heap on purpose. An array here lives across the `.await` below, so it becomes part of
+    this future, which `sql_restore` then carries for every engine and Tauri copies several times
+    over on the main thread's 1 MB stack — a 64 KB array made that overflow in release builds. */
+    let mut read_buf = vec![0u8; 64 * 1024];
     let mut scanner = Scanner::new();
     let mut current = String::new();
     let mut sent: u64 = 0;
