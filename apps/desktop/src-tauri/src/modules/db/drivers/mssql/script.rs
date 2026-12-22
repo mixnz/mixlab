@@ -296,10 +296,10 @@ pub async fn run(
     Ok(results)
 }
 
-/// SQL Server has no Attention/cancel API `tiberius` exposes publicly — checked against
-/// `tiberius-0.12.3`'s source, not assumed: `AttentionSignal`/`Attention` only appear as internal
-/// packet/token kinds the client reads, with no `pub fn` anywhere that sends one (D8). The only way
-/// left to stop a session from another connection is `KILL <spid>`, which ends the **whole session**,
+/// `tiberius` 0.13 sends a TDS Attention through `Client::cancel_query`, which borrows the very
+/// client that is running the statement, so it cannot be called from outside while that statement
+/// holds it (D8). This uses the other way, which works
+/// from another connection: `KILL <spid>`, which ends the **whole session**,
 /// not just the statement in flight — losing its transaction and any temp table, unlike MySQL's
 /// `KILL QUERY` or PostgreSQL's `pg_cancel_backend`. That is a real, sharper cost than the other two
 /// engines pay, and `mssqlDialect.cancellable`'s own doc comment says so plainly.

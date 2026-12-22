@@ -60,7 +60,7 @@ case "$os" in
   MINGW* | MSYS* | CYGWIN*)
     [ -z "$format" ] || { echo "--format is a Linux option; Windows builds one installer" >&2; exit 64; }
     script="$MIX_ROOT/packaging/windows/build.sh"
-    tools=(unzip 7z)
+    tools=(7z)
     label="the per-user NSIS installer, a headless one and the update payload"
     # **7-Zip's installer does not put itself on `PATH`, and never has.** `packaging/windows/build.sh`
     # calls `7z` as a bare command because the GitHub runner image has it there; on a machine where a

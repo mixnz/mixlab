@@ -234,6 +234,9 @@ pub async fn connect(
     means "encrypt", not "encrypt and verify the chain" — worth saying, because it is a real
     difference from what the same box means on MySQL and PostgreSQL (D6). */
     config.trust_cert();
+    // tiberius gives up after 30 seconds without a reply unless told otherwise. A query, a dump or
+    // a restore here may run for as long as it takes, as on the other engines.
+    config.command_timeout(None);
 
     let pool = Pool::builder(Manager { config })
         .max_size(8)

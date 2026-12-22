@@ -166,12 +166,12 @@ libc = "0.2"
 # out of reach from macOS. Resolver 2 ignores features of targets not being built, so the two
 # features never meet in one build (tiberius refuses both at once).
 [target.'cfg(target_os = "macos")'.dependencies.tiberius]
-version = "0.12"
+version = "0.13"
 default-features = false
 features = ["tds73", "rustls", "rust_decimal", "chrono"]
 
 [target.'cfg(not(target_os = "macos"))'.dependencies.tiberius]
-version = "0.12"
+version = "0.13"
 default-features = false
 features = ["tds73", "native-tls", "rust_decimal", "chrono"]
 
