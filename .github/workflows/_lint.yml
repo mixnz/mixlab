@@ -49,7 +49,7 @@ jobs:
           node --test scripts/check-file-sizes.test.mjs
           node scripts/check-file-sizes.mjs
 
-      # An advisory ignored in deny.toml carries an end date, and goes red the day it passes, so a
+      # An advisory ignored in deny.toml, or dated in the window's audit.toml, carries an end date, and goes red the day it passes, so a
       # temporary exception cannot turn permanent by being forgotten. Needs only Node.
       - name: Advisory ignores
         run: |

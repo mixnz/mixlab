@@ -13,12 +13,18 @@
 // passed, and a date that is not a real day. An expired entry is dealt with on purpose: remove it
 // when the advisory is fixed, or move the date and rewrite the reason when it is not.
 //
+// The window's tree is read by cargo-audit instead, whose `ignore` is a list of bare ids. There the
+// date is a comment on the entry's line, `"RUSTSEC-2026-0000", # expires 2027-03-22`. An entry there
+// may also be undated, one that ends on a condition its comment names; a date it does carry is held
+// to the same two rules.
+//
 // Run by scripts/gate.sh and CI's `lint` job; tested by check-advisory-ignores.test.mjs.
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 export const DENY_TOML = 'deny.toml';
+export const AUDIT_TOML = 'apps/desktop/src-tauri/.cargo/audit.toml';
 
 const EXPIRES = /\bexpires (\d{4})-(\d{2})-(\d{2})\b/;
 
@@ -63,6 +69,16 @@ export function entries(toml) {
   return found;
 }
 
+// The entries of an audit.toml that carry an `expires` comment, as { id, reason }.
+export function datedAuditEntries(toml) {
+  const found = [];
+  for (const line of toml.split('\n')) {
+    const match = line.match(/^\s*"([^"]+)",?\s*#\s*(.*\bexpires\b.*?)\s*$/);
+    if (match) found.push({ id: match[1], reason: match[2] });
+  }
+  return found;
+}
+
 // The problems with those entries as of `today` (a Date, compared by its UTC day).
 export function judge(list, today) {
   const todayKey = today.toISOString().slice(0, 10);
@@ -88,14 +104,24 @@ export function judge(list, today) {
 }
 
 function main() {
-  const list = entries(readFileSync(DENY_TOML, 'utf8'));
-  const problems = judge(list, new Date());
-  if (problems.length > 0) {
-    console.error('advisory ignores in deny.toml:');
-    for (const problem of problems) console.error(`  ${problem}`);
-    process.exit(1);
+  const files = [
+    [DENY_TOML, entries],
+    [AUDIT_TOML, datedAuditEntries],
+  ];
+  let count = 0;
+  let failed = false;
+  for (const [path, read] of files) {
+    const list = read(readFileSync(path, 'utf8'));
+    const problems = judge(list, new Date());
+    count += list.length;
+    if (problems.length > 0) {
+      failed = true;
+      console.error(`advisory ignores in ${path}:`);
+      for (const problem of problems) console.error(`  ${problem}`);
+    }
   }
-  console.log(`advisory ignores: ok (${list.length} ignored, none expired)`);
+  if (failed) process.exit(1);
+  console.log(`advisory ignores: ok (${count} dated, none expired)`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();

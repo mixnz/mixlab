@@ -65,7 +65,7 @@ libsqlite3-sys = { version = "0.37", features = ["bundled"] }
 # and nothing more, which is all a TDS session needs.
 deadpool = "0.12"
 rust_decimal = "1.36"
-russh = { version = "0.62.5", default-features = false, features = ["ring", "flate2", "rsa"] }
+russh = { version = "0.65.0", default-features = false, features = ["ring", "flate2", "rsa"] }
 tauri-plugin-store = "2.4.4"
 uuid = { version = "1.24.0", features = ["v4"] }
 # The name a machine offers for itself when it signs in to sync (T177e2). Already in `Cargo.lock`

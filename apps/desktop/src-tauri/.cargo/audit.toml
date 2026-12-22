@@ -43,4 +43,12 @@ ignore = [
   # Delete these with the three above, the day tiberius moves to a current rustls.
   "RUSTSEC-2026-0346",
   "RUSTSEC-2026-0349",
+
+  # `libsqlite3-sys` 0.37 — SQLite before 3.54.0 can return stale page-cache bytes when a database is
+  # opened with a `-wal` whose page size differs. **This one is reachable**: the db module opens the
+  # user's own .db files, so a crafted pair could put old bytes of MixLab's memory into a query
+  # result. It takes opening a file somebody else prepared, and they learn nothing unless the result
+  # is sent back to them. `sqlx` pins 0.37, so there is no version to move to; delete this line when
+  # it accepts 0.39. The date is checked by `scripts/check-advisory-ignores.mjs`.
+  "RUSTSEC-2026-0459", # expires 2027-03-22
 ]

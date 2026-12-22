@@ -23,7 +23,7 @@ ignore = [
     # not reachable here. `libsqlite3-sys` 0.39 is the fix and `sqlx` 0.9.0 and 0.9.1 both still pin
     # 0.37; moving to 0.9.1 alone adds duplicate `sha2`/`digest` copies, which the bans check refuses.
     # `apps/desktop/src-tauri` has its own lock and its db module opens a user's own .db files, so the
-    # exposure that matters is there, and this entry does not cover it.
+    # exposure that matters is there; its own dated entry is in that tree's `.cargo/audit.toml`.
     { id = "RUSTSEC-2026-0459", reason = "sqlx pins libsqlite3-sys 0.37 and this workspace opens only its own database files. Remove when sqlx accepts libsqlite3-sys >= 0.39. expires 2027-03-22" },
 ]
 # `deny` and not the default `warn`, for the reason the level below it is: a warning in a CI log is a

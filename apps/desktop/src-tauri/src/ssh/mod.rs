@@ -388,9 +388,10 @@ impl client::Handler for TunnelHandler {
 
     async fn check_server_key(
         &mut self,
-        server_public_key: &russh::keys::PublicKey,
+        server_public_key: &russh::keys::PublicKeyOrCertificate,
     ) -> Result<bool, Self::Error> {
         let fingerprint = server_public_key
+            .public_key()
             .fingerprint(russh::keys::HashAlg::Sha256)
             .to_string();
         let path = self.known_hosts.clone();
